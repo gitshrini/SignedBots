@@ -76,5 +76,11 @@ cd dotnet && dotnet test
 cd python && pip install -e .[test] && pytest
 ```
 
+## Test site
+
+`dotnet/samples/TestSite` is a small site that shows each visitor whether their request was signed, and why a signature
+was refused. `render.yaml` deploys it to Render's free plan. Set `TRUSTED_AGENTS` to a comma-separated list of the bots
+to trust.
+
 [draft]: https://datatracker.ietf.org/doc/html/draft-ietf-webbotauth-httpsig-protocol-01
 [rfc]: https://www.rfc-editor.org/rfc/rfc9421

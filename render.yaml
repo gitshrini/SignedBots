@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: signedbots-test
+    runtime: docker
+    plan: free
+    region: ohio
+    dockerfilePath: ./dotnet/samples/TestSite/Dockerfile
+    dockerContext: ./dotnet
+    healthCheckPath: /healthz
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - dotnet/src/**
+        - dotnet/samples/**
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: TRUSTED_AGENTS
+        sync: false
