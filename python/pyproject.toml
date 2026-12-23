@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "signedbots"
 version = "0.1.0"
 description = "Checks Web Bot Auth signatures on incoming HTTP requests."
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 license = "MIT"
 authors = [{ name = "Srinivas Bhogavalli" }]
 dependencies = ["cryptography>=43"]
