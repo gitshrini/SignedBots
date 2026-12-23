@@ -15,8 +15,11 @@ public sealed class BotVerifierOptions
     /// <summary>How far a signer's clock may be ahead of this one. Defaults to 30 seconds.</summary>
     public TimeSpan ClockSkew { get; set; } = TimeSpan.FromSeconds(30);
 
-    /// <summary>Accepts the older single-string <c>Signature-Agent</c> header. Off by default.</summary>
-    public bool AllowLegacyAgentHeader { get; set; }
+    /// <summary>
+    /// Accepts the older single-string <c>Signature-Agent</c> header. On by default, because some live bots still
+    /// send it. The signature must cover the header either way.
+    /// </summary>
+    public bool AllowLegacyAgentHeader { get; set; } = true;
 
     /// <summary>Only accepts a key list whose response is signed by the key in use. Off by default.</summary>
     public bool RequireSignedDirectory { get; set; }

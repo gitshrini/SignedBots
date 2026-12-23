@@ -117,6 +117,9 @@ class BotVerifier:
 
     Keep one verifier for the life of the app, because it remembers each agent's keys. Keys are only ever
     fetched from the addresses in `trusted_agents`, so a caller cannot make the server contact another host.
+
+    The older single-string `Signature-Agent` header is accepted by default, because some live bots still send
+    it. The signature must cover the header either way.
     """
 
     def __init__(
@@ -125,7 +128,7 @@ class BotVerifier:
         *,
         max_lifetime: int = 24 * 60 * 60,
         clock_skew: int = 30,
-        allow_legacy_agent_header: bool = False,
+        allow_legacy_agent_header: bool = True,
         require_signed_directory: bool = False,
         max_signatures: int = 4,
         fetch: Fetcher = fetch_directory,

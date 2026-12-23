@@ -154,8 +154,10 @@ ok("unusable keys are skipped", headers(plain), directories={AGENT + WELL_KNOWN:
     body=json.dumps({"keys": [1, {"kty": "OKP", "crv": "Ed25519", "x": "AA"}, {"kty": "RSA", "n": "AQAB", "e": "AQAB"}, {"kty": "oct", "k": "AA"}, ED.jwk]}))})
 
 legacy = signature((HOST, ('"signature-agent"', f'"{AGENT}"')))
-ok("legacy agent header when allowed", headers(legacy, agent=f'"{AGENT}"'), options={"allowLegacyAgentHeader": True})
-bad("legacy agent header by default", "agent_invalid", headers(legacy, agent=f'"{AGENT}"'))
+ok("legacy agent header", headers(legacy, agent=f'"{AGENT}"'))
+bad("legacy agent header when refused", "agent_invalid", headers(legacy, agent=f'"{AGENT}"'), options={"allowLegacyAgentHeader": False})
+bad("legacy agent header not covered", "agent_not_covered", headers(signature((HOST,)), agent=f'"{AGENT}"'))
+bad("changed legacy agent header", "agent_not_trusted", headers(legacy, agent='"https://evil.example"'))
 
 # Requests that are not signed by a bot.
 case("no signature", [], "not_signed", [])

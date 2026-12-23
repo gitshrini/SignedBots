@@ -4,7 +4,7 @@ using Xunit;
 
 namespace SignedBots.Tests;
 
-public sealed record CaseOptions(string[] TrustedAgents, long? MaxLifetimeSeconds, bool AllowLegacyAgentHeader, bool RequireSignedDirectory);
+public sealed record CaseOptions(string[] TrustedAgents, long? MaxLifetimeSeconds, bool? AllowLegacyAgentHeader, bool RequireSignedDirectory);
 
 public sealed record CaseRequest(string Method, string Scheme, string Authority, string? Target, string[][] Headers);
 
@@ -30,7 +30,7 @@ public sealed record Case(
     {
         var options = new BotVerifierOptions
         {
-            AllowLegacyAgentHeader = Options.AllowLegacyAgentHeader,
+            AllowLegacyAgentHeader = Options.AllowLegacyAgentHeader ?? true,
             RequireSignedDirectory = Options.RequireSignedDirectory,
         };
         if (Options.MaxLifetimeSeconds is { } seconds)

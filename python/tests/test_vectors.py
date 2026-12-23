@@ -19,7 +19,7 @@ def test_shared_case(case):
     verifier = BotVerifier(
         options["trustedAgents"],
         max_lifetime=options.get("maxLifetimeSeconds", 86400),
-        allow_legacy_agent_header=options.get("allowLegacyAgentHeader", False),
+        allow_legacy_agent_header=options.get("allowLegacyAgentHeader", True),
         require_signed_directory=options.get("requireSignedDirectory", False),
         fetch=fetch,
         clock=lambda: case["now"],
