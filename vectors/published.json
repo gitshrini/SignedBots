@@ -1,0 +1,99 @@
+[
+ {
+  "name": "draft-01 E.2.1 with the signed directory of E.2.3",
+  "now": 1735689700,
+  "options": {
+   "trustedAgents": [
+    "https://signature-agent.test"
+   ],
+   "maxLifetimeSeconds": 3153600000,
+   "requireSignedDirectory": true
+  },
+  "request": {
+   "method": "GET",
+   "scheme": "https",
+   "authority": "example.com",
+   "target": "/path/to/resource",
+   "headers": [
+    [
+     "Signature-Agent",
+     "sig2=\"https://signature-agent.test\""
+    ],
+    [
+     "Signature-Input",
+     "sig2=(\"@authority\" \"signature-agent\";key=\"sig2\");created=1735689600;keyid=\"poqkLGiymh_W0uP6PZFw-dvez3QJT5SolqXBCW38r0U\";alg=\"ed25519\";expires=4889289600;nonce=\"n9p433xm+NJ3ph3upfBIGmsuwHw387YV7Q/F+6BSpGCVjYCqQw6rznNA8PVVLySrAWsv0hQtFioQb6E1YsauiA==\";tag=\"web-bot-auth\""
+    ],
+    [
+     "Signature",
+     "sig2=:CGokAoY/FrPpyuzTe1Fb2kLTAH9Idw6qSFd1+D77r1firsMRCxeuLu5e6O+ek3zQgDMAzjiXtLVfqE00xnABCQ==:"
+    ]
+   ]
+  },
+  "directories": {
+   "https://signature-agent.test/.well-known/http-message-signatures-directory": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/http-message-signatures-directory+json",
+     "content-digest": "sha-256=:CADMT2aBdV/rqQr/NIru64ERQkCobVvllA4V0fLFDu0=:",
+     "signature-input": "binding=(\"@authority\";req \"content-digest\");created=1735689600;expires=4889289600;keyid=\"poqkLGiymh_W0uP6PZFw-dvez3QJT5SolqXBCW38r0U\";tag=\"http-message-signatures-directory\"",
+     "signature": "binding=:l6P8R67tm3kujAxbHWio7ll01qrEZ0dKD/WWlGhNYEmTnFZM8Wt0VQ9zqGfvo7T/UMkBxsigzChM1Gpz7gOVBg==:"
+    },
+    "body": "{\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"kid\":\"poqkLGiymh_W0uP6PZFw-dvez3QJT5SolqXBCW38r0U\",\"x\":\"JrQLj5P_89iXES9-vFgrIy29clF9CC_oPPsw3c5D0bs\",\"use\":\"sig\"}]}"
+   }
+  },
+  "expected": {
+   "status": "verified",
+   "reasons": [
+    null
+   ]
+  }
+ },
+ {
+  "name": "draft-01 E.2.2 legacy header",
+  "now": 1735689700,
+  "options": {
+   "trustedAgents": [
+    "https://signature-agent.test"
+   ],
+   "allowLegacyAgentHeader": true
+  },
+  "request": {
+   "method": "GET",
+   "scheme": "https",
+   "authority": "example.com",
+   "target": "/path/to/resource",
+   "headers": [
+    [
+     "Signature-Agent",
+     "\"https://signature-agent.test\""
+    ],
+    [
+     "Signature-Input",
+     "sig2=(\"@authority\" \"signature-agent\");created=1735689600;keyid=\"poqkLGiymh_W0uP6PZFw-dvez3QJT5SolqXBCW38r0U\";alg=\"ed25519\";expires=1735693200;nonce=\"e8N7S2MFd/qrd6T2R3tdfAuuANngKI7LFtKYI/vowzk4lAZYadIX6wW25MwG7DCT9RUKAJ0qVkU0mEeLElW1qg==\";tag=\"web-bot-auth\""
+    ],
+    [
+     "Signature",
+     "sig2=:jdq0SqOwHdyHr9+r5jw3iYZH6aNGKijYp/EstF4RQTQdi5N5YYKrD+mCT1HA1nZDsi6nJKuHxUi/5Syp3rLWBA==:"
+    ]
+   ]
+  },
+  "directories": {
+   "https://signature-agent.test/.well-known/http-message-signatures-directory": {
+    "status": 200,
+    "headers": {
+     "content-type": "application/http-message-signatures-directory+json",
+     "content-digest": "sha-256=:CADMT2aBdV/rqQr/NIru64ERQkCobVvllA4V0fLFDu0=:",
+     "signature-input": "binding=(\"@authority\";req \"content-digest\");created=1735689600;expires=4889289600;keyid=\"poqkLGiymh_W0uP6PZFw-dvez3QJT5SolqXBCW38r0U\";tag=\"http-message-signatures-directory\"",
+     "signature": "binding=:l6P8R67tm3kujAxbHWio7ll01qrEZ0dKD/WWlGhNYEmTnFZM8Wt0VQ9zqGfvo7T/UMkBxsigzChM1Gpz7gOVBg==:"
+    },
+    "body": "{\"keys\":[{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"kid\":\"poqkLGiymh_W0uP6PZFw-dvez3QJT5SolqXBCW38r0U\",\"x\":\"JrQLj5P_89iXES9-vFgrIy29clF9CC_oPPsw3c5D0bs\",\"use\":\"sig\"}]}"
+   }
+  },
+  "expected": {
+   "status": "verified",
+   "reasons": [
+    null
+   ]
+  }
+ }
+]

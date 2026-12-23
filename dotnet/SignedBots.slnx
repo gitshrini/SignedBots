@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SignedBots.AspNetCore/SignedBots.AspNetCore.csproj" />
+    <Project Path="src/SignedBots/SignedBots.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SignedBots.Tests/SignedBots.Tests.csproj" />
+  </Folder>
+</Solution>
