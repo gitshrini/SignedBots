@@ -8,6 +8,10 @@ draft can still change, so expect breaking changes here too.
 
 ## ASP.NET Core
 
+```
+dotnet add package SignedBots.AspNetCore
+```
+
 ```csharp
 builder.Services.AddSignedBots(o => o.TrustedAgents.Add("https://bot.example"));
 
@@ -22,6 +26,10 @@ app.MapGet("/feed", () => "...").RequireSignedBot();   // 403 unless a trusted b
 `UseForwardedHeaders` before `UseSignedBots`, so that the scheme and host are the ones the bot signed.
 
 ## Python
+
+```
+pip install signedbots
+```
 
 ```python
 from signedbots import BotVerifier
