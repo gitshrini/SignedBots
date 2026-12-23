@@ -81,7 +81,9 @@ internal sealed class KeyDirectory(IDirectoryFetcher fetcher, TimeProvider clock
                 state = entry.State;
                 if (NeedsFetch(state, keyId))
                 {
-                    entry.State = state = await LoadAsync(agent, cancellationToken).ConfigureAwait(false);
+                    // A caller that hangs up must not cancel the fetch. Otherwise nothing would be remembered, and
+                    // repeated short requests could make this server flood the agent.
+                    entry.State = state = await LoadAsync(agent).ConfigureAwait(false);
                 }
             }
             finally
@@ -109,12 +111,12 @@ internal sealed class KeyDirectory(IDirectoryFetcher fetcher, TimeProvider clock
         return age >= state.Lifetime || (state.Keys?.ContainsKey(keyId) == false && age >= RetryAfterMiss);
     }
 
-    private async Task<State> LoadAsync(string agent, CancellationToken cancellationToken)
+    private async Task<State> LoadAsync(string agent)
     {
         // A bare host uses the standard location. An address with a path is the key list itself.
         var wellKnown = agent.IndexOf('/', "https://".Length) < 0;
         var address = new Uri(wellKnown ? agent + WellKnownPath : agent);
-        var response = await fetcher.FetchAsync(address, cancellationToken).ConfigureAwait(false);
+        var response = await fetcher.FetchAsync(address, CancellationToken.None).ConfigureAwait(false);
         var now = clock.GetUtcNow();
         var keys = response is { Status: 200 } && (!wellKnown || HasMediaType(response)) ? ReadKeys(response) : null;
         if (keys is null)

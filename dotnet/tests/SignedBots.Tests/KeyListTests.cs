@@ -55,6 +55,31 @@ public class KeyListTests
         Assert.Equal(BotStatus.Verified, await Check(verifier));
     }
 
+    [Fact]
+    public async Task A_caller_that_hangs_up_does_not_cause_another_fetch()
+    {
+        using var caller = new CancellationTokenSource();
+        var fetcher = new SlowFetcher(caller);
+        var verifier = new BotVerifier(Signed.ToOptions(), fetcher, new FakeSite(Signed));
+        await verifier.VerifyAsync(Signed.ToRequest(), caller.Token);
+        Assert.Equal(BotStatus.Undetermined, await Check(verifier));
+        Assert.Equal(1, fetcher.Fetches);
+    }
+
+    /// <summary>The caller hangs up while this fetch is running.</summary>
+    private sealed class SlowFetcher(CancellationTokenSource caller) : IDirectoryFetcher
+    {
+        public int Fetches { get; private set; }
+
+        public async Task<DirectoryResponse?> FetchAsync(Uri address, CancellationToken cancellationToken)
+        {
+            Fetches++;
+            await caller.CancelAsync();
+            cancellationToken.ThrowIfCancellationRequested();
+            return null;
+        }
+    }
+
     [Theory]
     [InlineData("http://bot.example")]
     [InlineData("bot.example")]

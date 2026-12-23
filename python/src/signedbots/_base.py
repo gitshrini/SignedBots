@@ -8,6 +8,10 @@ from . import _reasons as reasons
 from ._fields import FieldError, InnerList, parse_dictionary, serialize
 
 
+# Each component can mean reading a whole header again, so a request must not be able to ask for thousands.
+_MAX_COMPONENTS = 32
+
+
 class CannotBuild(Exception):
     """The signed text cannot be rebuilt. The reason is the first argument."""
 
@@ -20,6 +24,8 @@ Resolver = Callable[[str, str | None], str]
 
 
 def build(signature_input: InnerList, resolve: Resolver) -> bytes:
+    if len(signature_input.items) > _MAX_COMPONENTS:
+        raise CannotBuild(reasons.TOO_MANY_COMPONENTS)
     lines: list[str] = []
     seen: set[str] = set()
     for component in signature_input.items:

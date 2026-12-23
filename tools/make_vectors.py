@@ -212,6 +212,10 @@ bad("raw path unavailable", "missing_component", headers(signature((HOST, PATH, 
 ok("raw path unavailable but not covered", headers(plain), target=None)
 bad("covered header missing", "missing_component", headers(signature((HOST, ('"x-note"', "one"), SIG_AGENT))))
 bad("unknown component", "unsupported_component", headers(signature((HOST, ('"@status"', "200"), SIG_AGENT))))
+notes = [(f"x-{i}", "one") for i in range(31)]
+covered_notes = [(f'"{name}"', value) for name, value in notes]
+ok("most components allowed", headers(signature((HOST, SIG_AGENT, *covered_notes[:30])), more=notes[:30]))
+bad("too many components", "too_many_components", headers(signature((HOST, SIG_AGENT, *covered_notes)), more=notes))
 bad("query param component", "unsupported_component", headers(signature((HOST, ('"@query-param";name="id"', "7"), SIG_AGENT))))
 bad("unknown component flag", "unsupported_component", headers(signature((HOST, ('"x-note";sf', "one"), SIG_AGENT)), more=[("X-Note", "one")]))
 bad("response only flag", "unsupported_component", headers(signature((HOST, ('"@authority";req', "shop.example"), SIG_AGENT))))
@@ -256,6 +260,8 @@ for name, response in (
 bad("key not listed", "key_not_found", headers(plain), directories={AGENT + WELL_KNOWN: directory(OTHER)})
 bad("key listed for encryption", "key_not_found", headers(plain), directories={AGENT + WELL_KNOWN: directory(body=json.dumps({"keys": [{**ED.jwk, "use": "enc"}]}))})
 bad("key listed under a false id", "key_not_found", headers(plain), directories={AGENT + WELL_KNOWN: directory(body=json.dumps({"keys": [{**ED.jwk, "kid": OTHER.id}]}))})
+broken = '{"keys": [{"kty": "\\ud800"}, ' + json.dumps(ED.jwk) + "]}"
+ok("list with one broken key", headers(plain), directories={AGENT + WELL_KNOWN: directory(body=broken)})
 strict = {"requireSignedDirectory": True}
 ok("signed list", headers(plain), options=strict, directories={AGENT + WELL_KNOWN: signed_directory(ED)})
 bad("unsigned list when a signed one is required", "key_not_found", headers(plain), options=strict)

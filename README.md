@@ -47,6 +47,7 @@ request, so check `signed_bot.status` yourself.
 
 - Every bot signature on the request, up to four, each on its own.
 - Ed25519, RSA-PSS (2048 bits or more) and ECDSA P-256 keys.
+- At most 32 covered parts in a signature, so an oversized one cannot tie up the server.
 - The host and the bot's own address must be covered by the signature.
 - Both forms of the `Signature-Agent` header are accepted, because some live bots still send the older one.
 - Signatures must have an expiry, and last no longer than 24 hours unless you change the limit.
@@ -68,7 +69,7 @@ request, so check `signed_bot.status` yourself.
 
 ## Tests
 
-`vectors/published.json` holds the draft's Ed25519 examples (E.2.1 to E.2.3). `vectors/generated.json` holds 105 more
+`vectors/published.json` holds the draft's Ed25519 examples (E.2.1 to E.2.3). `vectors/generated.json` holds 108 more
 cases, written by `tools/make_vectors.py`, which signs requests without using either library.
 
 ```

@@ -6,6 +6,7 @@ import hashlib
 import http.client
 import json
 import threading
+import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable, Mapping
@@ -20,6 +21,7 @@ WELL_KNOWN_PATH = "/.well-known/http-message-signatures-directory"
 _MEDIA_TYPE = "application/http-message-signatures-directory+json"
 _DIRECTORY_TAG = "http-message-signatures-directory"
 _MAX_BYTES = 64 * 1024
+_MAX_SECONDS = 5
 _MAX_KEYS = 50
 _DEFAULT_AGE = 600.0
 _MAX_AGE = 86400.0
@@ -51,10 +53,14 @@ _opener = urllib.request.build_opener(_NoRedirects)
 def fetch_directory(url: str) -> DirectoryResponse | None:
     """Fetches a key list with a time limit, a size limit and no redirects. Returns None if that fails."""
     try:
-        with _opener.open(url, timeout=5) as response:
-            body = response.read(_MAX_BYTES + 1)
-            if len(body) > _MAX_BYTES:
-                return None
+        deadline = time.monotonic() + _MAX_SECONDS
+        with _opener.open(url, timeout=_MAX_SECONDS) as response:
+            # The timeout above only limits each read, so a server that trickles data needs its own limit.
+            body = b""
+            while chunk := response.read1(_MAX_BYTES + 1):
+                body += chunk
+                if len(body) > _MAX_BYTES or time.monotonic() > deadline:
+                    return None
             names = {name.lower() for name in response.headers}
             headers = {name: ", ".join(response.headers.get_all(name)) for name in names}
             return DirectoryResponse(response.status, headers, body)

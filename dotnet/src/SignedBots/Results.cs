@@ -52,6 +52,7 @@ public static class Reasons
     public const string AgentNotCovered = "agent_not_covered";
     public const string AgentNotTrusted = "agent_not_trusted";
     public const string UnsupportedComponent = "unsupported_component";
+    public const string TooManyComponents = "too_many_components";
     public const string MissingComponent = "missing_component";
     public const string DirectoryUnavailable = "directory_unavailable";
     public const string KeyNotFound = "key_not_found";

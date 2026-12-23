@@ -44,7 +44,7 @@ internal sealed class VerificationKey
             };
             return key is null || (Text(jwk, "kid") is { } kid && kid != key.Id) ? null : key;
         }
-        catch (Exception e) when (e is FormatException or CryptographicException or ArgumentException)
+        catch (Exception e) when (e is FormatException or CryptographicException or ArgumentException or InvalidOperationException)
         {
             return null;
         }

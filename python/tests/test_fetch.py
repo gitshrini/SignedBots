@@ -1,9 +1,10 @@
 import http.server
 import threading
+import time
 
 import pytest
 
-from signedbots import fetch_directory
+from signedbots import _directory, fetch_directory
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -17,6 +18,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.send_header("X-Note", "one")
         self.send_header("x-note", "two")
         self.end_headers()
+        if self.path == "/slow":
+            for _ in range(20):
+                self.wfile.write(b"x")
+                time.sleep(0.05)
+            return
         self.wfile.write(b"x" * (70_000 if self.path == "/large" else 10))
 
     def log_message(self, *args):
@@ -42,6 +48,11 @@ def test_does_not_follow_a_redirect(address):
 
 def test_refuses_a_large_list(address):
     assert fetch_directory(address + "/large") is None
+
+
+def test_gives_up_on_a_server_that_trickles_data(address, monkeypatch):
+    monkeypatch.setattr(_directory, "_MAX_SECONDS", 0.2)
+    assert fetch_directory(address + "/slow") is None
 
 
 def test_an_unreachable_server_is_not_an_error():

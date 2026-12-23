@@ -5,12 +5,20 @@ namespace SignedBots;
 /// <summary>Rebuilds the exact text that the signer signed (RFC 9421, section 2.5).</summary>
 internal static class SignatureBase
 {
+    // Each component can mean reading a whole header again, so a request must not be able to ask for thousands.
+    private const int MaxComponents = 32;
+
     /// <summary>Returns the text to verify, or the reason it cannot be built.</summary>
     public static (byte[]? Data, string? Reason) Build(Member input, Func<string, string?, (string? Value, string? Reason)> resolve)
     {
+        if (input.List!.Count > MaxComponents)
+        {
+            return (null, Reasons.TooManyComponents);
+        }
+
         var sb = new StringBuilder();
         var seen = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var component in input.List!)
+        foreach (var component in input.List)
         {
             if (component.Value is not string name || name.Length == 0)
             {
