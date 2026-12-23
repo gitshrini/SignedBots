@@ -54,7 +54,7 @@ jobs:
       - uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
         id: login
         with:
-          user: gitshrini
+          user: ${{ vars.NUGET_USER || 'gitshrini' }}
       - run: dotnet nuget push "dist/nuget/*.nupkg" --api-key "$KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
         env:
           KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
